@@ -1,4 +1,9 @@
-use std::{error::Error, ffi::OsStr, fs, path::{Path, absolute}};
+use std::{
+    error::Error,
+    fs,
+    path::{Path, absolute},
+};
+
 use gix::index::entry::{Mode, Stage};
 
 pub fn read_versions(file_path : &Path) -> Result<(String, String), Box<dyn Error>> {
@@ -43,6 +48,3 @@ pub fn read_versions(file_path : &Path) -> Result<(String, String), Box<dyn Erro
     return Ok((old, new));
 }
 
-fn main() {
-    println!("Hello World");
-}

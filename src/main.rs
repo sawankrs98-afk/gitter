@@ -1,16 +1,22 @@
 mod repository;
-use std::env::args;
 use std::path::PathBuf;
 use std::{env, error::Error, fs};
-
-use imara_diff::Algorithm;
-use imara_diff::sources::lines;
-use imara_diff::{InternedInput, Diff, sources::Lines};
-fn main() -> Result<(), Box<dyn Error>>{
+mod diff;
+fn main() -> Result<(), Box<dyn Error>> {
     // args_os because we need os specific args.
     let args = env::args_os();
 
     let paths : Vec<PathBuf> = args.skip(1).map(|arg|PathBuf::from(arg)).collect();
+    if paths.len() == 1 && paths[0].is_dir() {
+        let files = repository::read_changed_files(&paths[0])?;
+
+        for file in files {
+            println!("--- {}", file.path);
+            diff::show_diff(&file.old, &file.new);
+        }
+
+        return Ok(());
+    }
 
     let (old, new) = match paths.len() {
         1 => repository::read_versions(&paths[0])?,
@@ -26,25 +32,8 @@ fn main() -> Result<(), Box<dyn Error>>{
         }
     };
 
-    show_diff(&old, &new);
+    diff::show_diff(&old, &new);
 
     Ok(())
 }
 
-fn show_diff(old : &str, new : &str) {
-    let input = InternedInput::new(lines(old), lines(new));
-    let diff = Diff::compute(Algorithm::Histogram, &input);
-
-    for hunk in diff.hunks() {
-        for index in hunk.before {
-            let token = input.before[index as usize];
-            let line = input.interner[token];
-            println!("-{}", line.trim_end_matches(['\r', '\n']));
-        }
-        for index in hunk.after {
-            let token = input.after[index as usize];
-            let line = input.interner[token];
-            println!("+{}", line.trim_end_matches(['\r', '\n']));
-        }
-    }
-} 
