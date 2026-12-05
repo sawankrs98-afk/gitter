@@ -5,6 +5,10 @@ uses `gix` to read Git repositories and `imara-diff`'s Histogram algorithm to
 find changed lines. You can review local Git changes, inspect a commit, or
 compare two text files outside a repository.
 
+Choose [a prebuilt download](#download-gitter) to run Gitter without Cargo, or
+[install from source](#install-from-source) to get the `gitter` and
+`gitter-desktop` commands in your terminal.
+
 ## Download Gitter
 
 The [v0.1.0 release](https://github.com/sawankrs98-afk/gitter/releases/tag/v0.1.0)
@@ -43,19 +47,52 @@ The release binaries were built on Arch Linux. Compatibility with other
 distributions has not been verified. If the download is incompatible with
 your system, try building from source.
 
-## Build from source
+## Install from source
 
-Run these commands from your Gitter checkout with Rust and Cargo installed.
+### 1. Get the code
+
+Install Git and a current stable Rust toolchain with Cargo. Then clone the
+repository and enter the project folder.
+
+```sh
+git clone https://github.com/sawankrs98-afk/gitter.git
+cd gitter
+```
+
+To build the exact source from the v0.1.0 release, run `git switch --detach v0.1.0`
+before installing.
+
+### 2. Install the CLI or desktop viewer
+
+Choose the command for the version you want. You can run both commands to
+install both versions.
+
+| Version | Install command | Run it |
+| --- | --- | --- |
+| CLI | `cargo install --path . --locked --bin gitter` | `gitter /path/to/repo` |
+| Linux desktop | `cargo install --path . --locked --features desktop --bin gitter-desktop` | `gitter-desktop /path/to/repo` |
+
+The desktop feature adds GPUI 0.2.2. It needs a Wayland or X11 session, a working
+Vulkan driver, and the Linux libraries used by GPUI, including fontconfig,
+FreeType, and libxkbcommon.
+
+Replace `/path/to/repo` with the Git repository you want to inspect, or use `.`
+from inside that repository. Cargo installs executables in `~/.cargo/bin` by
+default. If your shell reports `command not found`, add that directory to your
+`PATH` or run the executable directly, for example
+`~/.cargo/bin/gitter /path/to/repo`.
+
+### Build without installing
+
+Run these commands from the cloned project folder.
 
 | Build | Command | Executable |
 | --- | --- | --- |
 | CLI | `cargo build --locked --release` | `target/release/gitter` |
 | Linux desktop | `cargo build --locked --release --features desktop --bin gitter-desktop` | `target/release/gitter-desktop` |
 
-The desktop feature adds GPUI 0.2.2. It needs a Wayland or X11 session, a working
-Vulkan driver, and the Linux libraries used by GPUI, including fontconfig,
-FreeType, and libxkbcommon. Cargo stores build artifacts in `target/`. To run
-Gitter from a build, use the executable listed above.
+To run a build directly, use the executable listed above with the repository
+path as its argument.
 
 ## Desktop viewer
 
