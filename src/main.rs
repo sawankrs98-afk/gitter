@@ -1,10 +1,9 @@
-mod diff;
-mod repository;
-
 use std::env;
 use std::error::Error;
 use std::fs;
 use std::path::PathBuf;
+
+use gitter::{diff, repository};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args = env::args_os();
@@ -62,8 +61,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (old, new) = match paths.len() {
         1 => repository::read_versions(&paths[0])?,
         2 => {
-            let old = fs::read_to_string(&paths[0])?;
-            let new = fs::read_to_string(&paths[1])?;
+            let old = fs::read(&paths[0])?;
+            let new = fs::read(&paths[1])?;
             (old, new)
         }
         _ => {

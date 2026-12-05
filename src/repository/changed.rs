@@ -1,6 +1,6 @@
 pub struct ChangedFile {
     pub path : String,
     pub status : char,
-    pub old : String,
-    pub new : String,
+    pub old : Vec<u8>,
+    pub new : Vec<u8>,
 }

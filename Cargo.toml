@@ -2,7 +2,20 @@
 name = "gitter"
 version = "0.1.0"
 edition = "2024"
+default-run = "gitter"
+
+[features]
+desktop = ["dep:gpui"]
+
+[[bin]]
+name = "gitter-desktop"
+path = "src/bin/gitter-desktop/main.rs"
+required-features = ["desktop"]
 
 [dependencies]
 imara-diff = "0.2.0"
 gix = "0.91.0"
+gpui = { version = "=0.2.2", optional = true, default-features = false, features = ["wayland", "x11", "font-kit"] }
+
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }

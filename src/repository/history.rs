@@ -67,27 +67,27 @@ pub fn read_commit_changes(
     for change in changes {
         match change {
             ChangeDetached::Addition { location, entry_mode, id, .. } => {
-                if !is_text_file_kind(entry_mode.kind()) {
+                if !is_regular_file_kind(entry_mode.kind()) {
                     continue;
                 }
-                let new_text = read_blob(&repo, id)?;
+                let new_bytes = read_blob(&repo, id)?;
                 files.push(ChangedFile {
                     path : location.to_str_lossy().into_owned(),
                     status : 'A',
-                    old : String::new(),
-                    new : new_text,
+                    old : Vec::new(),
+                    new : new_bytes,
                 });
             }
             ChangeDetached::Deletion { location, entry_mode, id, .. } => {
-                if !is_text_file_kind(entry_mode.kind()) {
+                if !is_regular_file_kind(entry_mode.kind()) {
                     continue;
                 }
-                let old_text = read_blob(&repo, id)?;
+                let old_bytes = read_blob(&repo, id)?;
                 files.push(ChangedFile {
                     path : location.to_str_lossy().into_owned(),
                     status : 'D',
-                    old : old_text,
-                    new : String::new(),
+                    old : old_bytes,
+                    new : Vec::new(),
                 });
             }
             ChangeDetached::Modification {
@@ -98,20 +98,20 @@ pub fn read_commit_changes(
                 id,
                 ..
             } => {
-                if !is_text_file_kind(previous_entry_mode.kind()) || !is_text_file_kind(entry_mode.kind()) {
+                if !is_regular_file_kind(previous_entry_mode.kind()) || !is_regular_file_kind(entry_mode.kind()) {
                     continue;
                 }
                 if previous_id == id {
                     continue;
                 }
 
-                let old_text = read_blob(&repo, previous_id)?;
-                let new_text = read_blob(&repo, id)?;
+                let old_bytes = read_blob(&repo, previous_id)?;
+                let new_bytes = read_blob(&repo, id)?;
                 files.push(ChangedFile {
                     path : location.to_str_lossy().into_owned(),
                     status : 'M',
-                    old : old_text,
-                    new : new_text,
+                    old : old_bytes,
+                    new : new_bytes,
                 });
             }
             ChangeDetached::Rewrite { .. } => continue,
@@ -121,6 +121,6 @@ pub fn read_commit_changes(
     Ok(files)
 }
 
-fn is_text_file_kind(kind : EntryKind) -> bool {
+fn is_regular_file_kind(kind : EntryKind) -> bool {
     kind == EntryKind::Blob || kind == EntryKind::BlobExecutable
 }

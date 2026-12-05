@@ -1,9 +1,4 @@
-use std::{
-    error::Error,
-    fs, 
-    str, 
-    path::{Path, absolute}
-};
+use std::{error::Error, fs, path::Path};
 
 use gix::{
     status::{
@@ -45,12 +40,12 @@ pub fn read_changed_files(folder : &Path) -> Result<Vec<ChangedFile>, Box<dyn Er
 
                 match file_status {
                     EntryStatus::Change(Change::Removed) => {
-                        let old_text = read_blob(&repo, saved_entry.id)?;
+                        let old_bytes = read_blob(&repo, saved_entry.id)?;
                         files.push(ChangedFile {
                             path: display_path,
                             status: 'D',
-                            old: old_text,
-                            new: String::new(),
+                            old: old_bytes,
+                            new: Vec::new(),
                         });
                     }
                     EntryStatus::Change(Change::Modification {
@@ -60,24 +55,24 @@ pub fn read_changed_files(folder : &Path) -> Result<Vec<ChangedFile>, Box<dyn Er
                         if change_in_text.is_none() {
                             continue;
                         }
-                        let old_text = read_blob(&repo, saved_entry.id)?;
+                        let old_bytes = read_blob(&repo, saved_entry.id)?;
                         let disk_path = repo.workdir_path(&git_path).ok_or("no working tree")?;
-                        let new_text = fs::read_to_string(disk_path)?;
+                        let new_bytes = fs::read(disk_path)?;
                         files.push(ChangedFile {
                             path: display_path,
                             status: 'M',
-                            old: old_text,
-                            new: new_text,
+                            old: old_bytes,
+                            new: new_bytes,
                         });
                     }
                     EntryStatus::IntentToAdd => {
                         let disk_path = repo.workdir_path(&git_path).ok_or("no working tree")?;
-                        let new_text = fs::read_to_string(disk_path)?;
+                        let new_bytes = fs::read(disk_path)?;
                         files.push(ChangedFile {
                             path: display_path,
                             status: 'A',
-                            old: String::new(),
-                            new: new_text,
+                            old: Vec::new(),
+                            new: new_bytes,
                         });
                     }
                     _ => continue,
@@ -94,13 +89,13 @@ pub fn read_changed_files(folder : &Path) -> Result<Vec<ChangedFile>, Box<dyn Er
                 }
                 let git_path = found_entry.rela_path;
                 let disk_path = repo.workdir_path(&git_path).ok_or("no working tree")?;
-                let new_text = fs::read_to_string(disk_path)?;
+                let new_bytes = fs::read(disk_path)?;
                 let display_path = String::from_utf8_lossy(&git_path).into_owned();
                 files.push(ChangedFile {
                     path: display_path,
                     status: 'A',
-                    old: String::new(),
-                    new: new_text,
+                    old: Vec::new(),
+                    new: new_bytes,
                 });
             }
             _ => continue,

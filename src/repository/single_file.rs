@@ -4,9 +4,11 @@ use std::{
     path::{Path, absolute},
 };
 
-use gix::index::entry::{Mode, Stage};
+use gix::index::entry::Stage;
 
-pub fn read_versions(file_path : &Path) -> Result<(String, String), Box<dyn Error>> {
+use super::blob::{is_regular_file, read_blob};
+
+pub fn read_versions(file_path : &Path) -> Result<(Vec<u8>, Vec<u8>), Box<dyn Error>> {
     let path = absolute(file_path)?;
     let folder = path.parent().ok_or("The path has no parent folder")?;
 
@@ -21,16 +23,11 @@ pub fn read_versions(file_path : &Path) -> Result<(String, String), Box<dyn Erro
 
     let entry = staged_entry.ok_or("Choose a tracked file, with no merge conflicts.")?;
 
-    let is_regular_file = entry.mode == Mode::FILE || entry.mode == Mode::FILE_EXECUTABLE;
-
-    if !is_regular_file {
+    if !is_regular_file(entry.mode) {
         return Err("Choose a regular file".into());
     }
 
-    let old_blob = repo.find_blob(entry.id)?;
-    // to owned because we need to return a owned string not a ref or anything.
-    let bytes = old_blob.data.clone();
-    let old = String::from_utf8(bytes)?;
+    let old = read_blob(&repo, entry.id)?;
 
     let possible_disk_path = repo.workdir_path(&git_path);
     let disk_path = possible_disk_path.ok_or("This repo has no working tree")?;
@@ -43,7 +40,7 @@ pub fn read_versions(file_path : &Path) -> Result<(String, String), Box<dyn Erro
     }
 
     
-    let new = fs::read_to_string(disk_path)?;
+    let new = fs::read(disk_path)?;
 
     return Ok((old, new));
 }

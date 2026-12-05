@@ -1,36 +1,91 @@
 # Gitter
 
-Gitter is a command line tool for comparing text files and reviewing staged or
-unstaged Git changes and commit history. It uses `gix` to read Git repositories and `imara-diff` to
-find changed lines.
+Gitter is a read-only Git diff viewer for the terminal and Linux desktop. It
+uses `gix` to read Git repositories and `imara-diff`'s Histogram algorithm to
+find changed lines. You can review local Git changes, inspect a commit, or
+compare two text files outside a repository.
 
-## Run from source
+## Build and run
 
-With Rust and Cargo installed, run the examples below from the Gitter checkout.
-The `--` tells Cargo to pass the remaining arguments to Gitter.
+Run these commands from your Gitter checkout with Rust and Cargo installed.
 
-| What to compare | Example |
+| Build | Command | Executable |
+| --- | --- | --- |
+| CLI | `cargo build --locked --release` | `target/release/gitter` |
+| Linux desktop | `cargo build --locked --release --features desktop --bin gitter-desktop` | `target/release/gitter-desktop` |
+
+The desktop feature adds GPUI 0.2.2. It needs a Wayland or X11 session, a working
+Vulkan driver, and the Linux libraries used by GPUI, including fontconfig,
+FreeType, and libxkbcommon. Cargo stores build artifacts in `target/`. To run
+Gitter from a build, use the executable listed above.
+
+## Desktop viewer
+
+```sh
+cargo run --locked --features desktop --bin gitter-desktop -- /path/to/repo
+```
+
+Pass a repository folder or a directory inside it. When you omit the path,
+Gitter starts from the current directory. Use **Open folder** to switch
+repositories and **Refresh** to reload changes after editing, staging, or
+committing.
+
+In **Changes**, pick a comparison in the toolbar and select a file in the sidebar.
+
+| Comparison | What you see |
 | --- | --- |
-| Two text files, even outside a Git repo | `cargo run -- old.txt new.txt` |
-| One tracked file on disk against its staged version | `cargo run -- /path/to/repo/src/main.rs` |
-| Files on disk against the staging area across a repo, including untracked files | `cargo run -- /path/to/repo` |
-| The staging area against the latest commit | `cargo run -- --staged /path/to/repo` |
-| Files on disk against the latest commit | `cargo run -- --head-worktree /path/to/repo` |
-| List commits reachable from the current checkout | `cargo run -- --history /path/to/repo` |
-| Show what changed in the latest commit | `cargo run -- --commit HEAD /path/to/repo` |
+| **Staged → disk** | Edits since staging, including untracked files |
+| **Committed → staged** | What you have staged since the last commit |
+| **Committed → disk** | The total difference between the last commit and the files on disk, including untracked files |
 
-Replace `HEAD` with a commit ID from `--history` to inspect that commit.
-Gitter compares a commit with its first parent. The first commit is compared
-with an empty tree.
+In **History**, select a commit in the sidebar and then one of its changed
+files. The diff shows what the commit changed compared with its first parent.
+For the first commit, the starting point is an empty tree. **Open on GitHub**
+appears for a GitHub `origin` remote. The commit needs to be available on GitHub
+for the page to load.
 
-Relative paths work too. For example, `cargo run -- .` scans the Gitter checkout
-for unstaged changes.
+## Command line
 
-## Read the output
+The first `--` in each example passes the remaining arguments to Gitter.
 
-A line starting with `-` comes from the old version. A line starting with `+`
-comes from the new version. When you pass a repository folder, each file starts
-with an `A` (added), `M` (modified), or `D` (deleted) and its path.
+| What to do | Command |
+| --- | --- |
+| Compare two text files | `cargo run --locked -- old.txt new.txt` |
+| Compare one tracked file on disk with its staged version | `cargo run --locked -- /path/to/repo/src/main.rs` |
+| Show unstaged changes and untracked files in a repo | `cargo run --locked -- /path/to/repo` |
+| Compare the last commit with the staging area | `cargo run --locked -- --staged /path/to/repo` |
+| Compare the last commit with files on disk | `cargo run --locked -- --head-worktree /path/to/repo` |
+| List commit IDs and titles | `cargo run --locked -- --history /path/to/repo` |
+| Show what the latest commit changed | `cargo run --locked -- --commit HEAD /path/to/repo` |
 
-Gitter compares UTF-8 text and prints changed lines. Folder scans can return an
-error if a changed file contains invalid UTF-8.
+Replace `HEAD` with a commit ID from `--history` to inspect an older commit.
+History follows commits reachable from the current checkout. Relative paths
+also work. For example, `cargo run --locked -- .` scans the current repository.
+
+A `-` line came from the old version. A `+` line came from the new one.
+Repository and commit diffs label files with `A` for added, `M` for modified, or
+`D` for deleted. Output shows changed lines without surrounding context.
+Binary and non-UTF-8 files still appear in the changed file list. Gitter shows
+a short notice for those files and displays the text diffs for the other files.
+
+## Troubleshooting
+
+If the desktop viewer reports `Unable to init GPU context`, run
+`vulkaninfo --summary` if it is installed. If that fails too, check your Vulkan
+driver. On NVIDIA systems, `nvidia-smi` can detect a driver/library version
+mismatch. If the driver was just updated, reboot to load the installed version.
+
+The Linux folder picker uses the desktop portal. You can also pass the repo
+path when launching the viewer.
+
+## Code layout
+
+| Path | Role |
+| --- | --- |
+| [`src/main.rs`](src/main.rs) | Read CLI arguments and print results |
+| [`src/lib.rs`](src/lib.rs) | Share the Git and diff code between both binaries |
+| [`src/repository/`](src/repository/) | Read files from Git and disk, build comparisons, and walk commit history |
+| [`src/diff.rs`](src/diff.rs) | Find added and removed lines with `imara-diff` |
+| [`src/bin/gitter-desktop/main.rs`](src/bin/gitter-desktop/main.rs) | Start GPUI and open the window |
+| [`src/bin/gitter-desktop/app.rs`](src/bin/gitter-desktop/app.rs) | Handle selections, load repository data, and build commit links |
+| [`src/bin/gitter-desktop/view.rs`](src/bin/gitter-desktop/view.rs) | Draw the sidebar, toolbar, and diff pane |

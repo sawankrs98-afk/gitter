@@ -1,10 +1,6 @@
-use gix::config::path;
-use gix::diff::blob;
 use gix::diff::index::ChangeRef;
-use gix::index::entry::{Mode, Stage};
 use gix::status::tree_index::TrackRenames;
-use std::boxed;
-use std::{error::Error, fs, ops::ControlFlow, path::Path};
+use std::{error::Error, ops::ControlFlow, path::Path};
 
 use crate::repository::blob::{is_regular_file, read_blob};
 use crate::repository::changed::ChangedFile;
@@ -41,14 +37,14 @@ pub fn read_staged_file(folder: &Path) -> Result<Vec<ChangedFile>, Box<dyn Error
                     continue;
                 }
 
-                let new_text = read_blob(&repo, blob_id.into_owned())?;
+                let new_bytes = read_blob(&repo, blob_id.into_owned())?;
                 let display_path = String::from_utf8_lossy(&git_path).into_owned();
 
                 files.push(ChangedFile {
                     path: display_path,
                     status: 'A',
-                    old: String::new(),
-                    new: new_text,
+                    old: Vec::new(),
+                    new: new_bytes,
                 });
             }
 
@@ -57,15 +53,15 @@ pub fn read_staged_file(folder: &Path) -> Result<Vec<ChangedFile>, Box<dyn Error
                     continue;
                 }
 
-                let old_text = read_blob(&repo, blob_id.into_owned())?;
+                let old_bytes = read_blob(&repo, blob_id.into_owned())?;
                 let display_path = String::from_utf8_lossy(&git_path).into_owned();
 
                 files.push(
                     ChangedFile {
                         path : display_path,
                         status : 'D',
-                        old : old_text,
-                        new : String::new(),
+                        old : old_bytes,
+                        new : Vec::new(),
                     }
                 );
             }
@@ -81,15 +77,15 @@ pub fn read_staged_file(folder: &Path) -> Result<Vec<ChangedFile>, Box<dyn Error
                     continue;
                 }
 
-                let old_text = read_blob(&repo, old_id)?;
-                let new_text = read_blob(&repo, new_id)?;
+                let old_bytes = read_blob(&repo, old_id)?;
+                let new_bytes = read_blob(&repo, new_id)?;
                 let display_path = String::from_utf8_lossy(&git_path).into_owned();
                 
                 files.push(ChangedFile {
                     path: display_path,
                     status: 'M',
-                    old: old_text,
-                    new: new_text,
+                    old: old_bytes,
+                    new: new_bytes,
                 });
             }
             ChangeRef::Rewrite { .. } => continue,
