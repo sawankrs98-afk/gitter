@@ -5,7 +5,45 @@ uses `gix` to read Git repositories and `imara-diff`'s Histogram algorithm to
 find changed lines. You can review local Git changes, inspect a commit, or
 compare two text files outside a repository.
 
-## Build and run
+## Download Gitter
+
+The [v0.1.0 release](https://github.com/sawankrs98-afk/gitter/releases/tag/v0.1.0)
+has ready-to-run archives for **Linux x86-64**. You can run these downloads
+without installing Rust or Cargo.
+
+| Download | Requirements |
+| --- | --- |
+| [Gitter CLI](https://github.com/sawankrs98-afk/gitter/releases/download/v0.1.0/gitter-v0.1.0-linux-x86_64.tar.gz) | glibc 2.39 or newer |
+| [Gitter Desktop](https://github.com/sawankrs98-afk/gitter/releases/download/v0.1.0/gitter-desktop-v0.1.0-linux-x86_64.tar.gz) | glibc 2.44 or newer, Wayland or X11, and a working Vulkan driver |
+
+From the directory where you saved the download, run the commands for the
+version you chose.
+
+**CLI**
+
+```sh
+mkdir -p gitter-cli
+tar -xzf gitter-v0.1.0-linux-x86_64.tar.gz -C gitter-cli
+./gitter-cli/gitter /path/to/repo
+```
+
+**Desktop**
+
+```sh
+mkdir -p gitter-desktop
+tar -xzf gitter-desktop-v0.1.0-linux-x86_64.tar.gz -C gitter-desktop
+./gitter-desktop/gitter-desktop /path/to/repo
+```
+
+To verify a download, save [SHA256SUMS](https://github.com/sawankrs98-afk/gitter/releases/download/v0.1.0/SHA256SUMS)
+beside the archive and run `sha256sum --ignore-missing -c SHA256SUMS`.
+Your downloaded archive should report `OK`.
+
+The release binaries were built on Arch Linux. Compatibility with other
+distributions has not been verified. If the download is incompatible with
+your system, try building from source.
+
+## Build from source
 
 Run these commands from your Gitter checkout with Rust and Cargo installed.
 
@@ -46,7 +84,9 @@ for the page to load.
 
 ## Command line
 
-The first `--` in each example passes the remaining arguments to Gitter.
+The first `--` in each example passes the remaining arguments to Gitter. If you
+downloaded the CLI, replace `cargo run --locked --` with `./gitter-cli/gitter`
+when running from the download directory.
 
 | What to do | Command |
 | --- | --- |
