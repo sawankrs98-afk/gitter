@@ -1,7 +1,7 @@
 # Gitter
 
 Gitter is a command line tool for comparing text files and reviewing staged or
-unstaged Git changes. It uses `gix` to read Git repositories and `imara-diff` to
+unstaged Git changes and commit history. It uses `gix` to read Git repositories and `imara-diff` to
 find changed lines.
 
 ## Run from source
@@ -15,6 +15,13 @@ The `--` tells Cargo to pass the remaining arguments to Gitter.
 | One tracked file on disk against its staged version | `cargo run -- /path/to/repo/src/main.rs` |
 | Files on disk against the staging area across a repo, including untracked files | `cargo run -- /path/to/repo` |
 | The staging area against the latest commit | `cargo run -- --staged /path/to/repo` |
+| Files on disk against the latest commit | `cargo run -- --head-worktree /path/to/repo` |
+| List commits reachable from the current checkout | `cargo run -- --history /path/to/repo` |
+| Show what changed in the latest commit | `cargo run -- --commit HEAD /path/to/repo` |
+
+Replace `HEAD` with a commit ID from `--history` to inspect that commit.
+Gitter compares a commit with its first parent. The first commit is compared
+with an empty tree.
 
 Relative paths work too. For example, `cargo run -- .` scans the Gitter checkout
 for unstaged changes.
